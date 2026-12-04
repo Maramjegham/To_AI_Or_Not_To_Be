@@ -56,7 +56,12 @@ def main():
         print("⚠️  No GROQ_API_KEY: the detective will use his fallback lines and question bank.", flush=True)
     import detector_fr
     det = detector_fr.get_detector()   # load (or download) the detector now, not during the first visitor
-    print("Detector:", "loaded" if det else f"unavailable ({detector_fr.LOAD_ERROR})", flush=True)
+    if det:
+        print("Detector: loaded", flush=True)
+    elif not config.USE_DETECTOR:
+        print("Detector: disabled (USE_DETECTOR=0)", flush=True)
+    else:
+        print(f"Detector: unavailable ({detector_fr.LOAD_ERROR})", flush=True)
     server = uvicorn.Server(uvicorn.Config("api:app", host="0.0.0.0", port=args.port, log_level="warning"))
     if args.tunnel:
         def tunnel():

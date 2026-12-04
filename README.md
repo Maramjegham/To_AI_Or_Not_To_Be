@@ -326,7 +326,28 @@ C'est l'[étape 2](#5-étape-2--lancer-le-backend-colab). Gratuit et rapide. Lim
 relance, et Colab coupe la session après une période d'inactivité ou au bout de quelques heures. Gardez l'onglet
 ouvert et relancez la cellule 6 si besoin (puis envoyez la nouvelle adresse au frontend).
 
-### Option B — Hugging Face Spaces, automatique depuis GitHub ✅ recommandé pour le jury
+### Option R — Render (gratuit, adresse fixe) ✅ choix actuel pour le jury
+
+Le plan gratuit de Render a **512 Mo de mémoire** : le détecteur PyTorch (~2 Go) n'y tient pas, il est donc
+désactivé (`USE_DETECTOR=0`). Le jeu, les questions, les GIF, les indices « texte collé » et « formules de chatbot »
+et le dossier final fonctionnent ; les verdicts sont plus souvent « incertain » (et jamais « probablement humain »).
+La version complète avec détecteur tourne dans Colab (étape 2).
+
+1. <https://render.com> → **Get Started** → **Sign up with GitHub**.
+2. **New + → Blueprint** → choisir le dépôt `To_AI_Or_Not_To_Be` (Render lit le fichier `render.yaml`).
+3. Render demande la valeur de `GROQ_API_KEY` : coller la clé Groq → **Apply**.
+4. Attendre la construction (3 à 5 min). Dans les **Logs** : `Detector: disabled (USE_DETECTOR=0)` puis le serveur démarre.
+5. Tester `https://inspecteur-turing.onrender.com/health` (`"llm_key_configured": true`) puis `/docs`.
+6. Donner cette adresse au frontend. Chaque push sur `main` redéploie automatiquement.
+
+⚠️ Le service gratuit **s'endort après 15 min sans visite** ; la visite suivante prend environ 1 minute.
+Ouvrir le site soi-même quelques minutes avant l'évaluation.
+
+Sans Blueprint (formulaire manuel) : *New + → Web Service*, Runtime **Python 3**, Build `pip install -r requirements.txt`,
+Start `python run_server.py`, Instance **Free**, Region **Frankfurt**, variables `GROQ_API_KEY`, `USE_DETECTOR=0`,
+`USE_PERPLEXITY=0`, `PYTHON_VERSION=3.11.9`.
+
+### Option B — Hugging Face Spaces (payant : Docker Spaces demandent l'abonnement PRO), automatique depuis GitHub ✅ recommandé pour le jury
 
 Adresse fixe et gratuite (CPU). Une fois réglé, **chaque push sur `main` lance les tests puis met le Space à jour
 tout seul** (fichier `.github/workflows/deploy.yml`, script `scripts/deploy_hf_space.py`).
