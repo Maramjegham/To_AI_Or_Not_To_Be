@@ -326,7 +326,7 @@ C'est l'[étape 2](#5-étape-2--lancer-le-backend-colab). Gratuit et rapide. Lim
 relance, et Colab coupe la session après une période d'inactivité ou au bout de quelques heures. Gardez l'onglet
 ouvert et relancez la cellule 6 si besoin (puis envoyez la nouvelle adresse au frontend).
 
-### Option R — Render (gratuit, adresse fixe) ✅ choix actuel pour le jury
+### Option R — Render (gratuit, mais SANS détecteur) — solution de secours
 
 Le plan gratuit de Render a **512 Mo de mémoire** : le détecteur PyTorch (~2 Go) n'y tient pas, il est donc
 désactivé (`USE_DETECTOR=0`). Le jeu, les questions, les GIF, les indices « texte collé » et « formules de chatbot »
@@ -347,9 +347,9 @@ Sans Blueprint (formulaire manuel) : *New + → Web Service*, Runtime **Python 3
 Start `python run_server.py`, Instance **Free**, Region **Frankfurt**, variables `GROQ_API_KEY`, `USE_DETECTOR=0`,
 `USE_PERPLEXITY=0`, `PYTHON_VERSION=3.11.9`.
 
-### Option B — Hugging Face Spaces — payant (abonnement PRO requis pour les Docker Spaces), automatique depuis GitHub
+### Option B — Hugging Face Spaces (abonnement PRO) ✅ choix pour le jury, avec le détecteur
 
-Adresse fixe et gratuite (CPU). Une fois réglé, **chaque push sur `main` lance les tests puis met le Space à jour
+Adresse fixe, version complète avec le détecteur. ⚠️ Hugging Face demande l'abonnement **PRO** (environ 9 $/mois, résiliable) sur le compte qui possède le Space : <https://huggingface.co/pro>. Une fois réglé, **chaque push sur `main` lance les tests puis met le Space à jour
 tout seul** (fichier `.github/workflows/deploy.yml`, script `scripts/deploy_hf_space.py`).
 
 **Réglage, une seule fois :**
@@ -362,7 +362,7 @@ tout seul** (fichier `.github/workflows/deploy.yml`, script `scripts/deploy_hf_s
    - onglet **Secrets** → *New repository secret* : `HF_TOKEN` (le jeton Write) et `GROQ_API_KEY` (la clé Groq) ;
    - onglet **Variables** → *New repository variable* : `HF_SPACE` = `TON_PSEUDO_HF/inspecteur-turing`
      et `DETECTOR_HF_REPO` = `TON_PSEUDO_HF/turing-detector-fr`.
-4. Ajouter aussi la variable `HF_DEPLOY` = `true`, puis **Lancer** : onglet *Actions* → *tests* → *Run workflow*.
+4. **Lancer** : onglet *Actions* → *tests-and-deploy* → *Run workflow* (ou faire n'importe quel push sur `main`).
 
 Le script crée le Space s'il n'existe pas, y range la clé Groq et le jeton comme **secrets** (jamais affichés), puis
 envoie le code. Après 5 à 10 min de construction, l'API est sur

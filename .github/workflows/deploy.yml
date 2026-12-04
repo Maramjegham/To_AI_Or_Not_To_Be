@@ -1,16 +1,17 @@
-# On every push to main: run the tests.
-# Deployment is done by Render itself (render.yaml, autoDeploy on main) - nothing to do here.
+# On every push to main: run the tests, then publish the backend (with the detector) to a Hugging Face Space.
+# Hugging Face Docker Spaces need a PRO subscription on the account that owns the Space.
 #
-# Optional, paid: publish to a Hugging Face Space (Docker Spaces need a PRO subscription).
-# To turn it on: GitHub → Settings → Secrets and variables → Actions
-#   Variables:  HF_DEPLOY = true, HF_SPACE = user/inspecteur-turing, DETECTOR_HF_REPO = user/turing-detector-fr
-#   Secrets:    HF_TOKEN (Write), GROQ_API_KEY
-name: tests
+# One-time setup in GitHub: Settings → Secrets and variables → Actions
+#   Secrets:    HF_TOKEN      (Hugging Face token with "Write" access)
+#               GROQ_API_KEY  (Groq key)
+#   Variables:  HF_SPACE          e.g. Emnaaa88/inspecteur-turing
+#               DETECTOR_HF_REPO  e.g. Emnaaa88/turing-detector-fr   (where the trained model was uploaded)
+# Without HF_SPACE, only the tests run.
+name: tests-and-deploy
 
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -24,9 +25,9 @@ jobs:
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q tests/
 
-  deploy-huggingface:
+  deploy:
     needs: test
-    if: ${{ vars.HF_DEPLOY == 'true' && github.event_name != 'pull_request' }}
+    if: ${{ vars.HF_SPACE != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +35,15 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install huggingface_hub
+      - name: Check secrets
+        run: |
+          [ -n "$HF_TOKEN" ] || { echo "::error::GitHub secret HF_TOKEN is missing"; exit 1; }
+          [ -n "$GROQ_API_KEY" ] || echo "::warning::GitHub secret GROQ_API_KEY is missing: the detective will use fallback lines"
+          [ -n "$DETECTOR_HF_REPO" ] || echo "::warning::Variable DETECTOR_HF_REPO is missing: the Space will run without the detector"
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          DETECTOR_HF_REPO: ${{ vars.DETECTOR_HF_REPO }}
       - run: python scripts/deploy_hf_space.py
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
