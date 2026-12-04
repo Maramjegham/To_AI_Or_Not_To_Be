@@ -1,0 +1,202 @@
+
+/* CHRONOS - Retour temporel */
+
+.time-travel {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    background: var(--page);
+    color: var(--ink);
+}
+
+.travel-paper {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: clamp(20px, 4vw, 45px);
+}
+
+/* Lignes du carnet */
+
+.travel-heading,
+.travel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.travel-heading {
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--line);
+}
+
+.travel-heading span:first-child {
+    font-family: var(--display-font);
+    font-size: 24px;
+    font-style: italic;
+    color: var(--ink);
+}
+
+.travel-footer {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+}
+
+/* Composition centrale */
+
+.travel-content {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.travel-caption {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+}
+
+.travel-year {
+    font-family: var(--display-font);
+
+    font-size: clamp(75px, 13vw, 180px);
+    font-weight: 450;
+
+    line-height: 1.15;
+    letter-spacing: -0.075em;
+
+    font-variant-numeric: tabular-nums;
+
+    margin: 15px 0;
+
+    animation: travel-arrival 700ms ease both;
+}
+
+.travel-year span {
+    color: var(--red);
+}
+
+/* Trajet de 2046 a 2026 */
+
+.travel-route {
+    width: min(340px, 90%);
+
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+
+    font-size: 12px;
+}
+
+.travel-track {
+    position: relative;
+    flex: 1;
+    height: 1px;
+
+    background: var(--line);
+}
+
+.travel-fill {
+    position: absolute;
+
+    top: -1px;
+    left: 0;
+    height: 3px;
+
+    background: var(--red);
+}
+
+.travel-fill::after {
+    content: '';
+
+    position: absolute;
+    right: 0;
+    top: 50%;
+
+    width: 7px;
+    height: 7px;
+
+    background: var(--red);
+
+    transform: translate(50%, -50%);
+    border-radius: 50%;
+}
+
+.travel-note {
+    margin-top: 28px;
+
+    font-family: var(--display-font);
+    font-size: 16px;
+    font-style: italic;
+
+    color: var(--muted);
+}
+
+/* Mouvement d'entree */
+
+@keyframes travel-arrival {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+
+    .travel-paper {
+        padding: 20px;
+    }
+
+    .travel-year {
+        font-size: clamp(70px, 20vw, 110px);
+    }
+
+    .travel-note {
+        font-size: 14px;
+    }
+
+    .travel-route {
+        width: 95%;
+    }
+}
+
+/* Accessibilite */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .time-travel,
+    .travel-year {
+        animation: none !important;
+        transition: none !important;
+    }
+}

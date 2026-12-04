@@ -1,0 +1,99 @@
+
+:root {
+    font-family: 'Source Sans 3 Variable', Arial, sans-serif;
+
+    color-scheme: light;
+
+    --page: #e8e5d9;
+    --paper: #f4f1e6;
+    --ink: #333b32;
+    --muted: #65695e;
+    --line: #b8bbae;
+
+    --blue: #34463b;
+    --blue-text: #ffffff;
+
+    --red: #a3422c;
+    --brass: #bd5036;
+
+    --bubble: #f4f1e6;
+    --bubble-text: #333b32;
+
+    --report: #f4f1e6;
+    --report-text: #333b32;
+
+    --display-font: 'Fraunces Variable', Georgia, serif;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --page: #202720;
+    --paper: #293329;
+    --ink: #e8e5d9;
+    --muted: #b3b7aa;
+    --line: #4e594c;
+
+    --blue: #3d5143;
+    --blue-text: #ffffff;
+
+    --red: #e79476;
+    --brass: #dd8969;
+
+    --bubble: #303c30;
+    --bubble-text: #eeeadd;
+
+    --report: #303c30;
+    --report-text: #eeeadd;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+
+    background-color: var(--page);
+    color: var(--ink);
+
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 4px;
+}
+
+::selection {
+    background: #bd5036;
+    color: #fff;
+}
+
+::-webkit-scrollbar {
+    width: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--muted);
+}

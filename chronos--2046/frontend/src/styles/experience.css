@@ -1,0 +1,354 @@
+
+/* CHRONOS - Mouvement et matiere */
+
+body {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.055' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="dark"] body {
+    background-image: none;
+}
+
+/* Apparition du carnet */
+
+.navigation {
+    animation: carnet-arrival 600ms ease both;
+}
+
+.earth-figure {
+    animation: earth-arrival 1100ms
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.editorial h1 span {
+    transform-origin: bottom center;
+    animation: question-arrival 800ms ease both;
+}
+
+.chat-shell {
+    animation: room-arrival 850ms
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Retour temporel : 2046 vers 2026 */
+
+.memory-timeline::after {
+    content: '';
+    position: absolute;
+
+    left: 0;
+    top: 50%;
+    bottom: 8px;
+
+    width: 2px;
+
+    background: var(--red);
+
+    transform-origin: bottom;
+
+    animation: return-trace 1400ms
+        250ms ease both;
+}
+
+.memory-timeline > div.current-time::before {
+    z-index: 1;
+    outline: 3px solid var(--page);
+}
+
+.memory-timeline > div.current-time strong {
+    animation: return-year 850ms
+        1000ms ease both;
+}
+
+/* Transition des souvenirs et reactions */
+
+.scene-background img {
+    animation: memory-arrival 500ms ease both;
+}
+
+.message-stream {
+    animation: carnet-arrival 350ms ease both;
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) transparent;
+}
+
+/* Interaction avec le champ de reponse */
+
+.message-form {
+    position: relative;
+}
+
+.message-form::after {
+    content: '';
+    position: absolute;
+
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+
+    background: var(--red);
+
+    transform-origin: left;
+    transform: scaleX(0);
+
+    transition: transform 300ms ease;
+    pointer-events: none;
+}
+
+.message-form:focus-within::after {
+    transform: scaleX(1);
+}
+
+/* Rapport final : ouverture d'une archive */
+
+.final-report {
+    position: relative;
+}
+
+.final-report::after {
+    content: '';
+    position: absolute;
+
+    right: 0;
+    top: 0;
+
+    width: 12px;
+    height: 12px;
+
+    background: var(--line);
+
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.report-symbol {
+    animation: stamp-arrival 600ms
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.report-analysis {
+    animation: carnet-arrival 350ms ease both;
+}
+
+/* Pied de page */
+
+.experience-footer {
+    border-top: 1px solid var(--line);
+    margin-top: 20px;
+    font-size: 12px;
+    letter-spacing: 0;
+}
+
+/* Mouvements */
+
+@keyframes carnet-arrival {
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes earth-arrival {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes question-arrival {
+    from {
+        opacity: 0;
+        transform: rotate(-12deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: rotate(0);
+    }
+}
+
+@keyframes room-arrival {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes return-trace {
+    from {
+        transform: scaleY(0);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes return-year {
+    0% {
+        color: var(--muted);
+    }
+
+    100% {
+        color: var(--red);
+    }
+}
+
+@keyframes memory-arrival {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes stamp-arrival {
+    from {
+        opacity: 0;
+        transform: rotate(-10deg) scale(1.15);
+    }
+
+    to {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+    }
+}
+
+@media (max-width: 760px) {
+    .memory-timeline::after {
+        display: none;
+    }
+
+    .experience-footer {
+        margin-top: 12px;
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Commande sonore */
+
+.sound-control {
+    display: grid;
+    place-items: center;
+    width: 33px;
+    height: 33px;
+    margin-left: auto;
+    color: #f4f1e6;
+    background: transparent;
+    border: none;
+    transition:
+        opacity 200ms ease,
+        transform 200ms ease;
+}
+
+.sound-control:hover {
+    transform: scale(1.12);
+}
+
+.sound-control[aria-pressed="false"] {
+    opacity: 0.65;
+}
+
+.sound-control[aria-pressed="true"] {
+    opacity: 1;
+}
+
+@media print {
+    .sound-control {
+        display: none !important;
+    }
+}
+
+/* Revelation du rapport */
+
+.final-report {
+    position: relative;
+    border-left: 3px solid var(--red);
+    outline: 1px solid var(--line);
+    outline-offset: -7px;
+    padding: 25px;
+}
+
+.report-top {
+    font-size: 10px;
+    letter-spacing: 0.3px;
+    padding-bottom: 16px;
+}
+
+.report-symbol {
+    animation: verdict-stamp 650ms
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.final-report h2 {
+    font-family: var(--display-font);
+    font-weight: 450;
+    line-height: 1.15;
+}
+
+.report-description {
+    line-height: 1.75;
+}
+
+.report-details {
+    margin-top: 20px;
+}
+
+.report-restart {
+    margin-top: 22px;
+}
+
+@keyframes verdict-stamp {
+
+    0% {
+        opacity: 0;
+        transform: scale(1.35) rotate(-12deg);
+    }
+
+    65% {
+        opacity: 1;
+        transform: scale(0.96) rotate(2deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .report-symbol,
+    .sound-control {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
