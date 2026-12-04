@@ -10,7 +10,7 @@
 import json, os, re, time, urllib.error, urllib.request
 
 DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_MODEL = "openai/gpt-oss-120b"
+DEFAULT_MODEL = "openai/gbt-oss-120b"
 
 
 class LLMError(Exception):
