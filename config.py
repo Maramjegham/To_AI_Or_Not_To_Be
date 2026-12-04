@@ -32,7 +32,6 @@ DEFAULT_MAX_TURNS = min(max(_int("TURING_MAX_TURNS", 8), MIN_TURNS), MAX_TURNS)
 # ---- detector (fine-tuned CamemBERTa from training/train_detector.py) ----
 DETECTOR_PATH = os.environ.get("DETECTOR_PATH", "models/turing-detector-fr")
 USE_DETECTOR = _bool("USE_DETECTOR", True)
-DETECTOR_HF_REPO = os.environ.get("DETECTOR_HF_REPO", "")   # e.g. "user/turing-detector-fr" (downloaded if folder missing)
 DETECTOR_MIN_WORDS = _int("DETECTOR_MIN_WORDS", 5)   # the detector was fine-tuned on 5-40 word answers
 
 # ---- optional perplexity clue from the teammate's perplexity.py (bloom-560m, ~1 GB download) ----

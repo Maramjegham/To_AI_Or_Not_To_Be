@@ -86,7 +86,7 @@ Frontend ──► API FastAPI (api.py) ──► Déroulé du jeu (turing.py)
 | API | Python, FastAPI | 3 routes simples, une session par visiteur |
 | Dialogue | LLM via Groq (ex. Llama 3.3 70B) | rapide et gratuit pour un hackathon |
 | Détection | CamemBERTa (modèle français), affiné | modèle spécialisé français, léger (~420 Mo) |
-| Déploiement | Colab + tunnel Cloudflare, ou Docker (Hugging Face Spaces) | démo gratuite, adresse fixe possible |
+| Mise en ligne | Colab + tunnel Cloudflare, un seul lien (page + API) | gratuit, sans hébergeur ; le jury le lance lui-même en 5 min |
 
 ### Principe clé : séparer les mots et les chiffres
 
@@ -243,7 +243,7 @@ Principales corrections :
 4. ajout de l'issue « incertain » et d'une règle de décision documentée ;
 5. la clé Groq était partiellement affichée : corrigé ;
 6. des indices injustes (argot = humain, français soigné = IA) ont été retirés ;
-7. projet transformé en fichiers Python versionnés sur GitHub, avec tests et déploiement Docker.
+7. projet transformé en fichiers Python versionnés sur GitHub, avec tests automatiques et un notebook « tout exécuter » pour le jury.
 
 Liste complète : `docs/AUDIT_AND_DETECTION.md`.
 
@@ -294,7 +294,7 @@ Liste complète : `docs/AUDIT_AND_DETECTION.md`.
 6. Combinaison des indices et règle de décision (§ 6.5)
 7. Éthique, vie privée, sécurité (§ 7)
 8. Tests et robustesse (§ 8)
-9. Déploiement (README § 8)
+9. Mise en ligne (README § 8 et section « Pour le jury »)
 10. Limites, perspectives, conclusion
 11. Annexes : exemple de dossier final, format de l'API, liste des corrections
 

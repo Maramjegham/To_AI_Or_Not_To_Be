@@ -355,3 +355,14 @@ def test_groq_404_switches_model(monkeypatch):
     assert llm_mod.llm([{"role": "user", "content": "x"}]) == "ok"
     assert used == ["old-decommissioned-model", "llama-3.1-8b-instant"]
     llm_mod._AUTO_MODEL.clear()
+
+
+# ---------------------------------------------------------------- website served on the same link
+def test_frontend_and_api_on_same_link():
+    from fastapi.testclient import TestClient
+    from api import app
+    c = TestClient(app)
+    page = c.get("/")
+    assert page.status_code == 200 and "Inspecteur Turing" in page.text and "/message" in page.text
+    assert c.get("/health").json()["ok"]
+    assert c.post("/start", json={}).json()["gif_state"] in turing.GIF_STATES

@@ -1,8 +1,0 @@
-.git
-__pycache__
-.pytest_cache
-.env
-*.zip
-models/*-checkpoints
-server.log
-cloudflared

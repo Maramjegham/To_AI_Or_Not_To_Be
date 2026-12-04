@@ -1,6 +1,6 @@
 """French AI-text detector (CamemBERTa fine-tuned by training/train_detector.py).
 
-The model folder must contain the Hugging Face files plus `turing_config.json`:
+The model folder (unzipped turing-detector-fr.zip) must contain the transformers files plus `turing_config.json`:
     {"ai_index": 1, "max_len": 64, "threshold_ai": 0.99, "threshold_human": 0.5, ...}
 
 The detector returns ONE number per answer: the probability the classifier gives to its "AI" class.
@@ -39,19 +39,9 @@ def load_turing_config(path):
     return cfg
 
 
-def ensure_model(path):
-    """If the model folder is missing and DETECTOR_HF_REPO is set, download it from the Hugging Face Hub
-    (HF_TOKEN env var for a private repo). Used for deployment (Docker / HF Spaces)."""
-    if os.path.exists(os.path.join(path, "turing_config.json")) or not config.DETECTOR_HF_REPO:
-        return
-    from huggingface_hub import snapshot_download
-    snapshot_download(repo_id=config.DETECTOR_HF_REPO, local_dir=path, token=os.environ.get("HF_TOKEN") or None)
-
-
 class FrenchAIDetector:
     def __init__(self, path=None):
         path = path or config.DETECTOR_PATH
-        ensure_model(path)
         self.cfg = load_turing_config(path)
         self.ai_index, self.max_len = int(self.cfg["ai_index"]), int(self.cfg["max_len"])
         self.threshold_ai, self.threshold_human = self.cfg["threshold_ai"], self.cfg["threshold_human"]

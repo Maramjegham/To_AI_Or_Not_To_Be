@@ -3,12 +3,14 @@
 Contract: docs/FRONTEND_CONTRACT.md. Every response has `reply`, `gif_state`, `phase`, `suspicion`,
 `turn`, `finished` (+ `report` when the game ends).
 """
+import os
 import threading
 import time
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import config
@@ -86,12 +88,6 @@ def quit_(body: QuitIn):
         return turing.quit_session(s)
 
 
-@app.get("/")
-def root():
-    return {"name": "Inspecteur Turing API", "ok": True, "docs": "/docs", "health": "/health",
-            "routes": ["POST /start", "POST /message", "POST /quit"]}
-
-
 @app.get("/health")
 def health():
     det = detector_fr.get_detector()
@@ -99,3 +95,17 @@ def health():
             "detector_loaded": det is not None,
             "detector_error": None if det is not None else detector_fr.LOAD_ERROR,
             "gif_states": list(turing.GIF_STATES)}
+
+
+# ---- the website: the same link serves the chat page (frontend/) and the API ----
+# Put the frontend files (index.html + js/css/gifs, or a built "dist" folder) in frontend/,
+# or set FRONTEND_DIR. The page calls the API on the same address, so the jury only needs one link.
+FRONTEND_DIR = os.environ.get("FRONTEND_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend"))
+
+if os.path.isfile(os.path.join(FRONTEND_DIR, "index.html")):
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+else:
+    @app.get("/")
+    def root():
+        return {"name": "Inspecteur Turing API", "ok": True, "docs": "/docs", "health": "/health",
+                "routes": ["POST /start", "POST /message", "POST /quit"]}

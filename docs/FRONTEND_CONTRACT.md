@@ -1,6 +1,8 @@
 # Frontend contract — Inspecteur Turing API v2
 
-Base URL: the `https://….trycloudflare.com` printed by `run_server.py --tunnel` (or `http://localhost:8000`).
+Base URL: the `https://….trycloudflare.com` link printed by notebook 2 (or `http://localhost:8000`).
+The same link serves the web page in `frontend/` at `/` and the API, so a page placed in `frontend/` can call
+`/start`, `/message`, `/quit` with relative paths. A separate site can pass the link as `?api=…`.
 All bodies are JSON. CORS is open.
 
 ## Endpoints

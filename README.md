@@ -11,6 +11,25 @@ trouvés et leurs limites. Il ne prétend jamais qu'un texte *prouve* qui l'a é
 
 ---
 
+## 🎯 Pour le jury : lancer le chatbot en ligne (5 minutes, gratuit)
+
+Aucune installation : tout tourne dans Google Colab, et **un seul lien** ouvre la page du détective.
+
+1. Ouvrir le notebook dans Colab :
+   **<https://colab.research.google.com/github/Maramjegham/To_AI_Or_Not_To_Be/blob/main/notebooks/2_lancer_backend.ipynb>**
+   (se connecter avec un compte Google).
+2. *(Facultatif, pour un détective plus vivant)* créer une clé gratuite sur <https://console.groq.com> → *API Keys*,
+   puis dans Colab : icône **🔑 Secrets** à gauche → *Add new secret* → nom `GROQ_API_KEY`, valeur = la clé →
+   activer *Notebook access*. Sans clé, le jeu fonctionne avec les répliques de secours du détective.
+3. Menu **Exécution → Tout exécuter**. Si Colab affiche « Ce notebook n'a pas été créé par Google », cliquer
+   **Exécuter quand même**. Le modèle du détecteur se télécharge tout seul.
+4. Attendre la fin (environ 5 min) : la dernière cellule affiche
+   `🕵️ CHATBOT À OUVRIR : https://xxxx.trycloudflare.com`. **Ouvrir ce lien** et jouer (5 à 8 questions,
+   puis le dossier final). Le bouton « Quitter l'enquête » arrête la partie sans verdict.
+5. Le lien reste actif tant que l'onglet Colab est ouvert.
+
+---
+
 ## Sommaire
 
 1. [Le projet en bref](#1-le-projet-en-bref)
@@ -20,7 +39,7 @@ trouvés et leurs limites. Il ne prétend jamais qu'un texte *prouve* qui l'a é
 5. [Étape 2 — Lancer le backend (Colab)](#5-étape-2--lancer-le-backend-colab)
 6. [Lancer en local (PC)](#6-lancer-en-local-pc)
 7. [Tester](#7-tester)
-8. [Déployer](#8-déployer)
+8. [Mettre en ligne (sans hébergement)](#8-mettre-en-ligne-sans-hébergement)
 9. [Paramètres](#9-paramètres)
 10. [Dépannage](#10-dépannage)
 11. [Pousser sur GitHub](#11-pousser-sur-github)
@@ -92,7 +111,8 @@ training/train_detector.py ──► models/turing-detector-fr/  (modèle + turi
 | `run_server.py` | lance l'API, et en option un lien public (tunnel Cloudflare) |
 | `training/train_detector.py` | entraînement du détecteur (ancien notebook « Stage 1 ») |
 | `tests/test_turing.py` | tests automatiques (Groq et détecteur simulés) |
-| `Dockerfile` | image pour un déploiement permanent |
+| `frontend/` | page de chat servie sur le même lien que l'API (remplaçable par le site de l'équipe frontend) |
+| `MODEL_URL.txt` | lien public Google Drive du modèle, utilisé par le notebook 2 |
 
 ---
 
@@ -100,8 +120,7 @@ training/train_detector.py ──► models/turing-detector-fr/  (modèle + turi
 
 1. **Un compte Google** (pour Colab et Drive).
 2. **Une clé Groq** gratuite : <https://console.groq.com> → *API Keys* → *Create API Key*.
-3. **(Optionnel)** un compte **Hugging Face** + un jeton *Read* (`HF_TOKEN`) : pour les données compar:IA à
-   l'entraînement, et pour le déploiement permanent.
+3. Le fichier du modèle `turing-detector-fr.zip` (créé par le notebook 1) partagé par lien public (voir étape 1).
 
 ### Où mettre la clé (sans jamais l'afficher)
 
@@ -175,16 +194,12 @@ jeu de test la part de textes classés « IA », « humain » ou « doute ». Ce
 > Vous avez déjà le zip de l'ancien notebook ? Il fonctionne, mais son `turing_config.json` a perdu le seuil réglé
 > (bug corrigé). Le backend utilise alors 0.5 et l'écrit dans chaque dossier. Le mieux est de ré-entraîner.
 
-**(Optionnel, pour le déploiement permanent)** envoyer le modèle sur Hugging Face, dans un dépôt privé :
+**Partager le modèle (pour que le jury et l'équipe le récupèrent automatiquement) :**
+1. Dans Google Drive : clic droit sur `turing-detector-fr.zip` → **Partager** → *Accès général* :
+   **Tous les utilisateurs disposant du lien** → **Copier le lien**.
+2. Sur GitHub : ouvrir `MODEL_URL.txt` → ✏️ (*Edit*) → remplacer tout le texte par le lien → **Commit changes**.
 
-```python
-from huggingface_hub import HfApi
-from google.colab import userdata
-api = HfApi(token=userdata.get("HF_TOKEN"))          # jeton HF avec droit "Write"
-repo = "TON_PSEUDO_HF/turing-detector-fr"
-api.create_repo(repo, private=True, exist_ok=True)
-api.upload_folder(folder_path="models/turing-detector-fr", repo_id=repo)
-```
+Le notebook 2 télécharge alors le modèle tout seul, pour n'importe qui.
 
 ---
 
@@ -269,7 +284,7 @@ comme indisponible et les verdicts sont presque toujours « incertain » (c'est 
 python -m pytest -q tests/
 ```
 
-Résultat attendu : `35 passed`. Groq et le détecteur sont simulés. Ce qui est vérifié :
+Résultat attendu : tous les tests `passed`. Groq et le détecteur sont simulés. Ce qui est vérifié :
 
 | Vérification | Ce que ça garantit |
 |---|---|
@@ -318,79 +333,31 @@ curl -s -X POST localhost:8000/quit -H "Content-Type: application/json" -d '{"se
 
 ---
 
-## 8. Déployer
+## 8. Mettre en ligne (sans hébergement)
 
-### Option A — Colab + tunnel (pour la nuit de la démo) ✅ le plus simple
+Le projet n'utilise **aucun hébergeur** : le notebook 2 lance le serveur dans Colab et ouvre un tunnel gratuit
+(Cloudflare). **Un seul lien** sert à la fois la page du chatbot (`frontend/`) et l'API (`/start`, `/message`, `/quit`, `/docs`).
 
-C'est l'[étape 2](#5-étape-2--lancer-le-backend-colab). Gratuit et rapide. Limites : l'adresse change à chaque
-relance, et Colab coupe la session après une période d'inactivité ou au bout de quelques heures. Gardez l'onglet
-ouvert et relancez la cellule 6 si besoin (puis envoyez la nouvelle adresse au frontend).
+- **Jury** : voir « 🎯 Pour le jury » en haut de ce README.
+- **Démo** : lancer le notebook 2 un quart d'heure avant, garder l'onglet ouvert, ouvrir le lien affiché.
+- Le lien **change à chaque redémarrage** de Colab : relancer la dernière cellule pour en obtenir un nouveau.
+- Les parties sont gardées en mémoire : un redémarrage efface les parties en cours.
 
-### Option R — Render (gratuit, mais SANS détecteur) — solution de secours
+### Brancher le site de l'équipe frontend
 
-Le plan gratuit de Render a **512 Mo de mémoire** : le détecteur PyTorch (~2 Go) n'y tient pas, il est donc
-désactivé (`USE_DETECTOR=0`). Le jeu, les questions, les GIF, les indices « texte collé » et « formules de chatbot »
-et le dossier final fonctionnent ; les verdicts sont plus souvent « incertain » (et jamais « probablement humain »).
-La version complète avec détecteur tourne dans Colab (étape 2).
+Deux possibilités, au choix :
 
-1. <https://render.com> → **Get Started** → **Sign up with GitHub**.
-2. **New + → Blueprint** → choisir le dépôt `To_AI_Or_Not_To_Be` (Render lit le fichier `render.yaml`).
-3. Render demande la valeur de `GROQ_API_KEY` : coller la clé Groq → **Apply**.
-4. Attendre la construction (3 à 5 min). Dans les **Logs** : `Detector: disabled (USE_DETECTOR=0)` puis le serveur démarre.
-5. Tester `https://inspecteur-turing.onrender.com/health` (`"llm_key_configured": true`) puis `/docs`.
-6. Donner cette adresse au frontend. Chaque push sur `main` redéploie automatiquement.
+1. **Le plus simple : un seul lien.** Mettre les fichiers du site (le `index.html` et ses fichiers, ou le dossier
+   `dist/` après `npm run build`) dans le dossier `frontend/` du dépôt, à la place de la page par défaut.
+   Le site appelle alors l'API **sur la même adresse** (chemins `/start`, `/message`, `/quit`). Les GIF peuvent aller
+   dans `frontend/gifs/` (voir `frontend/gifs/LISEZMOI.md`).
+2. **Site séparé** (par ex. le site du défi principal, lancé en local) : il lit l'adresse de l'API dans l'URL,
+   par exemple `http://localhost:5173/?api=https://xxxx.trycloudflare.com` :
+   ```js
+   const API = (new URLSearchParams(location.search).get("api") || location.origin).replace(/\/$/, "");
+   ```
 
-⚠️ Le service gratuit **s'endort après 15 min sans visite** ; la visite suivante prend environ 1 minute.
-Ouvrir le site soi-même quelques minutes avant l'évaluation.
-
-Sans Blueprint (formulaire manuel) : *New + → Web Service*, Runtime **Python 3**, Build `pip install -r requirements.txt`,
-Start `python run_server.py`, Instance **Free**, Region **Frankfurt**, variables `GROQ_API_KEY`, `USE_DETECTOR=0`,
-`USE_PERPLEXITY=0`, `PYTHON_VERSION=3.11.9`.
-
-### Option B — Hugging Face Spaces (abonnement PRO) ✅ choix pour le jury, avec le détecteur
-
-Adresse fixe, version complète avec le détecteur. ⚠️ Hugging Face demande l'abonnement **PRO** (environ 9 $/mois, résiliable) sur le compte qui possède le Space : <https://huggingface.co/pro>. Une fois réglé, **chaque push sur `main` lance les tests puis met le Space à jour
-tout seul** (fichier `.github/workflows/deploy.yml`, script `scripts/deploy_hf_space.py`).
-
-**Réglage, une seule fois :**
-
-1. **Compte Hugging Face** : <https://huggingface.co> → *Settings → Access Tokens* → créer un jeton **Write**.
-2. **Envoyer le modèle** : dans le notebook 1, après l'entraînement, ajouter le Secret Colab `HF_TOKEN` (le jeton Write)
-   et lancer la dernière cellule « Envoyer le modèle sur Hugging Face ». Elle crée le dépôt privé
-   `TON_PSEUDO_HF/turing-detector-fr`.
-3. **Sur GitHub** : dépôt → *Settings → Secrets and variables → Actions* :
-   - onglet **Secrets** → *New repository secret* : `HF_TOKEN` (le jeton Write) et `GROQ_API_KEY` (la clé Groq) ;
-   - onglet **Variables** → *New repository variable* : `HF_SPACE` = `TON_PSEUDO_HF/inspecteur-turing`
-     et `DETECTOR_HF_REPO` = `TON_PSEUDO_HF/turing-detector-fr`.
-4. **Lancer** : onglet *Actions* → *tests-and-deploy* → *Run workflow* (ou faire n'importe quel push sur `main`).
-
-Le script crée le Space s'il n'existe pas, y range la clé Groq et le jeton comme **secrets** (jamais affichés), puis
-envoie le code. Après 5 à 10 min de construction, l'API est sur
-`https://TON_PSEUDO_HF-inspecteur-turing.hf.space` : vérifier `/health` (`detector_loaded: true`) et `/docs`.
-**C'est cette adresse qu'il faut donner au frontend.**
-
-⚠️ Un Space gratuit s'endort après un moment sans visite : la première requête suivante prend 1 à 2 minutes.
-Ouvrez le site vous-même juste avant l'évaluation. Au premier démarrage, le modèle (~420 Mo) est téléchargé.
-
-Déploiement à la main (sans GitHub Actions) : mêmes variables d'environnement, puis
-`pip install huggingface_hub && python scripts/deploy_hf_space.py`.
-
-### Option C — Render, Railway ou un serveur (VPS)
-
-Le `Dockerfile` marche partout : créer un service « Docker » depuis le dépôt GitHub, mettre les mêmes variables
-(`GROQ_API_KEY`, `HF_TOKEN`, `DETECTOR_HF_REPO`) et prévoir **au moins 2 Go de RAM** (modèle + PyTorch).
-Sur un serveur à soi :
-
-```bash
-docker build -t inspecteur-turing .
-docker run -p 8000:7860 -e GROQ_API_KEY="..." -e HF_TOKEN="..." \
-           -e DETECTOR_HF_REPO="TON_PSEUDO_HF/turing-detector-fr" inspecteur-turing
-```
-
-> Le `Dockerfile` n'a pas encore été testé sur ces plateformes : faites un essai avant le jour J.
-
-**Important pour tous les déploiements :** les sessions sont gardées en mémoire. Un redémarrage efface les
-parties en cours. Gardez un seul processus serveur (pas plusieurs « workers »).
+Le format des réponses et la liste des GIF sont décrits dans [`docs/FRONTEND_CONTRACT.md`](docs/FRONTEND_CONTRACT.md).
 
 ---
 
@@ -404,8 +371,7 @@ Variables d'environnement (toutes optionnelles sauf la clé) :
 | `LLM_MODEL` | `llama-3.3-70b-versatile` | modèle Groq utilisé |
 | `TURING_MAX_TURNS` | `8` | nombre maximum de réponses (borné entre 5 et 8) |
 | `DETECTOR_PATH` | `models/turing-detector-fr` | dossier du détecteur |
-| `DETECTOR_HF_REPO` | — | dépôt Hugging Face à télécharger si le dossier manque |
-| `HF_TOKEN` | — | jeton Hugging Face (**secret**), pour un dépôt privé |
+| `FRONTEND_DIR` | `frontend` | dossier de la page web servie sur `/` |
 | `USE_DETECTOR` | `1` | `0` = jouer sans détecteur |
 | `USE_PERPLEXITY` | `0` | `1` = ajouter l'indice de perplexité du coéquipier (télécharge ~1 Go) |
 | `SESSION_TTL_SECONDS` | `7200` | durée de vie d'une partie inactive |
@@ -433,7 +399,7 @@ Variables d'environnement (toutes optionnelles sauf la clé) :
 ```bash
 git status            # vérifier : pas de models/, *.zip, .env, server.log
 git add .
-git commit -m "Inspecteur Turing v2 : détecteur branché, 5-8 tours, verdict incertain, états GIF, déploiement"
+git commit -m "description de la modification"
 git push
 ```
 
