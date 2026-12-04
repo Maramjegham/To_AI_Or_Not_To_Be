@@ -362,7 +362,7 @@ tout seul** (fichier `.github/workflows/deploy.yml`, script `scripts/deploy_hf_s
    - onglet **Secrets** → *New repository secret* : `HF_TOKEN` (le jeton Write) et `GROQ_API_KEY` (la clé Groq) ;
    - onglet **Variables** → *New repository variable* : `HF_SPACE` = `TON_PSEUDO_HF/inspecteur-turing`
      et `DETECTOR_HF_REPO` = `TON_PSEUDO_HF/turing-detector-fr`.
-4. **Lancer** : onglet *Actions* → *tests-and-deploy* → *Run workflow* (ou faire n'importe quel push sur `main`).
+4. Ajouter aussi la variable `HF_DEPLOY` = `true`, puis **Lancer** : onglet *Actions* → *tests* → *Run workflow*.
 
 Le script crée le Space s'il n'existe pas, y range la clé Groq et le jeton comme **secrets** (jamais affichés), puis
 envoie le code. Après 5 à 10 min de construction, l'API est sur

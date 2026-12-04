@@ -1,16 +1,16 @@
-# On every push to main: run the tests, then (if configured) publish the backend to a Hugging Face Space.
+# On every push to main: run the tests.
+# Deployment is done by Render itself (render.yaml, autoDeploy on main) - nothing to do here.
 #
-# One-time setup in GitHub: Settings → Secrets and variables → Actions
-#   Secrets:    HF_TOKEN      (Hugging Face token with "Write" access)
-#               GROQ_API_KEY  (Groq key)
-#   Variables:  HF_SPACE          e.g. maramjegham/inspecteur-turing
-#               DETECTOR_HF_REPO  e.g. maramjegham/turing-detector-fr   (where notebook 1 uploaded the model)
-# Without HF_SPACE, only the tests run.
-name: tests-and-deploy
+# Optional, paid: publish to a Hugging Face Space (Docker Spaces need a PRO subscription).
+# To turn it on: GitHub → Settings → Secrets and variables → Actions
+#   Variables:  HF_DEPLOY = true, HF_SPACE = user/inspecteur-turing, DETECTOR_HF_REPO = user/turing-detector-fr
+#   Secrets:    HF_TOKEN (Write), GROQ_API_KEY
+name: tests
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -24,9 +24,9 @@ jobs:
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q tests/
 
-  deploy:
+  deploy-huggingface:
     needs: test
-    if: ${{ vars.HF_SPACE != '' }}
+    if: ${{ vars.HF_DEPLOY == 'true' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
