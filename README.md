@@ -1,3 +1,6 @@
+#Demo
+https://drive.google.com/file/d/1Qhjk5K5JzlpQ7OZUJ6drYXVLPgRPtgNf/view?usp=sharing
+
 # 🕵️ Inspecteur Turing — « To IA or not to BE » (Nuit de l'Info 2026)
 
 Un détective conversationnel, drôle et un peu soupçonneux, qui interroge le visiteur en français pendant
@@ -442,3 +445,4 @@ git push
 ```
 
 Depuis Colab, utilisez un jeton GitHub rangé dans les Secrets Colab, jamais tapé en clair dans une cellule.
+
