@@ -5,6 +5,7 @@ Un détective conversationnel, drôle et un peu soupçonneux, qui interroge le v
 **écrit par un humain**, **généré par une IA**, ou est-ce **incertain** ? Le dossier explique les indices
 trouvés et leurs limites. Il ne prétend jamais qu'un texte *prouve* qui l'a écrit.
 
+> 🎤 **Présentation du projet (Canva)** : <https://canva.link/kpvc475tcxx7cfk>
 > 📚 Pour préparer la **présentation** et le **rapport** : voir [`docs/PRESENTATION_ET_RAPPORT.md`](docs/PRESENTATION_ET_RAPPORT.md).
 > 🎨 Pour l'équipe **frontend** (format des réponses, états des GIF) : voir [`docs/FRONTEND_CONTRACT.md`](docs/FRONTEND_CONTRACT.md).
 > 🔍 Bugs corrigés et règle de décision détaillée : voir [`docs/AUDIT_AND_DETECTION.md`](docs/AUDIT_AND_DETECTION.md).

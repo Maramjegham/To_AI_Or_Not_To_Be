@@ -1,5 +1,7 @@
 # Inspecteur Turing — Dossier pour la présentation et le rapport
 
+🎤 **Présentation (Canva)** : <https://canva.link/kpvc475tcxx7cfk>
+
 Ce document explique le projet pour les coéquipiers qui préparent **les slides** et **le rapport**.
 Tout ce qui est écrit ici correspond au code du dépôt. Les chiffres du détecteur viennent du dernier
 entraînement réalisé dans le notebook ; ils changeront après un nouvel entraînement (voir § 6.4).
