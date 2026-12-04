@@ -40,6 +40,7 @@ Aucune installation : tout tourne dans Google Colab, et **un seul lien** ouvre l
 6. [Lancer en local (PC)](#6-lancer-en-local-pc)
 7. [Tester](#7-tester)
 8. [Mettre en ligne (sans hébergement)](#8-mettre-en-ligne-sans-hébergement)
+   - [Ressources et coût d'un hébergement permanent](#8-bis-ressources-nécessaires-et-coût-dun-hébergement-permanent)
 9. [Paramètres](#9-paramètres)
 10. [Dépannage](#10-dépannage)
 11. [Pousser sur GitHub](#11-pousser-sur-github)
@@ -358,6 +359,42 @@ Deux possibilités, au choix :
    ```
 
 Le format des réponses et la liste des GIF sont décrits dans [`docs/FRONTEND_CONTRACT.md`](docs/FRONTEND_CONTRACT.md).
+
+---
+
+## 8 bis. Ressources nécessaires et coût d'un hébergement permanent
+
+**Pourquoi le projet tourne dans Colab au lieu d'un hébergeur ?** Parce que le détecteur demande plus de mémoire
+que les offres gratuites, et que nous avons choisi une solution **gratuite** que le jury peut lancer lui-même.
+
+**Ce que demande le backend complet (avec le détecteur) :**
+
+| Ressource | Besoin (estimation) | Pourquoi |
+|---|---|---|
+| Mémoire vive | **environ 1,5 à 2 Go** | modèle CamemBERTa (~420 Mo) + PyTorch + transformers |
+| Disque | ~1 Go | modèle + bibliothèques |
+| Processeur | 1 vCPU suffit | une réponse analysée en moins d'une seconde sur CPU |
+| GPU | **non** pour jouer, **oui** pour l'entraînement (T4 de Colab) | |
+| Clé Groq | gratuite | le dialogue du détective ; sans clé, répliques de secours |
+
+**Comparaison des solutions (prix relevés en décembre 2026, à revérifier) :**
+
+| Solution | Mémoire | Coût | Détecteur ? | Limites |
+|---|---|---|---|---|
+| **Google Colab** (choix du projet) | ~12 Go | **gratuit** | ✅ oui | le lien vit tant que l'onglet est ouvert ; il change à chaque redémarrage ; session limitée à quelques heures |
+| Render — offre gratuite | 512 Mo | gratuit | ❌ non (mémoire insuffisante) | s'endort après 15 min sans visite |
+| Render — Starter | 512 Mo | 7 $/mois | ❌ non | mémoire insuffisante |
+| Render — Standard | 2 Go | 25 $/mois | ✅ oui (juste) | adresse fixe, toujours allumé |
+| Hugging Face Spaces (Docker) | 16 Go | abonnement **PRO 9 $/mois** (le CPU de base est ensuite gratuit) | ✅ oui | s'endort après 48 h sans visite ; les comptes gratuits ne peuvent plus créer de Space Docker |
+| Google Cloud Run | jusqu'à plusieurs Go | quota gratuit, mais **carte bancaire** exigée | ✅ oui | configuration plus longue |
+
+**En résumé :** une version **toujours en ligne avec le détecteur** coûterait environ **9 à 25 $ par mois**
+(Hugging Face PRO ou Render Standard). Sans budget, la version gratuite la plus complète est celle de ce dépôt :
+le notebook Colab, lancé par le jury ou par l'équipe le jour de la démo. Le code est prêt pour un hébergement payant
+(le serveur lit le port dans la variable `PORT` et sert la page et l'API sur la même adresse).
+
+**Pistes pour réduire la mémoire (non faites) :** convertir le détecteur au format ONNX et le quantifier en 8 bits
+(~115 Mo, sans PyTorch) pourrait le faire tenir dans 512 Mo. À tester : la précision peut légèrement changer.
 
 ---
 

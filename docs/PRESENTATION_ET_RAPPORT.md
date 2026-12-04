@@ -249,6 +249,15 @@ Liste complète : `docs/AUDIT_AND_DETECTION.md`.
 
 ---
 
+## 10 bis. Ressources et coût (à mentionner dans le rapport)
+
+- Le backend complet a besoin d'environ **1,5 à 2 Go de mémoire** (modèle CamemBERTa + PyTorch).
+- Les hébergeurs gratuits offrent **512 Mo** (Render) ou exigent un abonnement (Hugging Face PRO, 9 $/mois, pour les
+  Spaces Docker) ou une carte bancaire (Google Cloud Run). Une version toujours en ligne coûterait **9 à 25 $/mois**.
+- Choix de l'équipe : **zéro coût**. Le chatbot tourne dans Google Colab ; le jury lance le notebook et obtient un lien
+  qui ouvre la page du détective. Inconvénient : le lien n'existe que pendant que Colab tourne.
+- Piste : version ONNX quantifiée du détecteur (~115 Mo) pour tenir dans une offre gratuite.
+
 ## 11. Limites et perspectives
 
 **Limites**
