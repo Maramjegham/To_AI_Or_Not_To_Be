@@ -347,7 +347,7 @@ Sans Blueprint (formulaire manuel) : *New + → Web Service*, Runtime **Python 3
 Start `python run_server.py`, Instance **Free**, Region **Frankfurt**, variables `GROQ_API_KEY`, `USE_DETECTOR=0`,
 `USE_PERPLEXITY=0`, `PYTHON_VERSION=3.11.9`.
 
-### Option B — Hugging Face Spaces (payant : Docker Spaces demandent l'abonnement PRO), automatique depuis GitHub ✅ recommandé pour le jury
+### Option B — Hugging Face Spaces — payant (abonnement PRO requis pour les Docker Spaces), automatique depuis GitHub
 
 Adresse fixe et gratuite (CPU). Une fois réglé, **chaque push sur `main` lance les tests puis met le Space à jour
 tout seul** (fichier `.github/workflows/deploy.yml`, script `scripts/deploy_hf_space.py`).
