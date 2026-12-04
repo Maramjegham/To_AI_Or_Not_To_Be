@@ -86,6 +86,12 @@ def quit_(body: QuitIn):
         return turing.quit_session(s)
 
 
+@app.get("/")
+def root():
+    return {"name": "Inspecteur Turing API", "ok": True, "docs": "/docs", "health": "/health",
+            "routes": ["POST /start", "POST /message", "POST /quit"]}
+
+
 @app.get("/health")
 def health():
     det = detector_fr.get_detector()

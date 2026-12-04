@@ -326,41 +326,33 @@ C'est l'[étape 2](#5-étape-2--lancer-le-backend-colab). Gratuit et rapide. Lim
 relance, et Colab coupe la session après une période d'inactivité ou au bout de quelques heures. Gardez l'onglet
 ouvert et relancez la cellule 6 si besoin (puis envoyez la nouvelle adresse au frontend).
 
-### Option B — Hugging Face Spaces (adresse fixe, gratuit, CPU)
+### Option B — Hugging Face Spaces, automatique depuis GitHub ✅ recommandé pour le jury
 
-1. Envoyer le modèle sur Hugging Face (fin de l'[étape 1](#4-étape-1--entraîner-le-détecteur-colab-gpu)).
-2. Sur <https://huggingface.co/new-space> : choisir **Docker** → *Blank*, matériel **CPU basic** (gratuit).
-3. Dans le Space : **Settings → Variables and secrets** :
-   - Secret `GROQ_API_KEY` = votre clé Groq
-   - Secret `HF_TOKEN` = jeton HF *Read* (car le modèle est privé)
-   - Variable `DETECTOR_HF_REPO` = `TON_PSEUDO_HF/turing-detector-fr`
-4. Envoyer le code dans le Space :
+Adresse fixe et gratuite (CPU). Une fois réglé, **chaque push sur `main` lance les tests puis met le Space à jour
+tout seul** (fichier `.github/workflows/deploy.yml`, script `scripts/deploy_hf_space.py`).
 
-```bash
-git clone https://huggingface.co/spaces/TON_PSEUDO_HF/inspecteur-turing space
-cp -r To_AI_Or_Not_To_Be/* To_AI_Or_Not_To_Be/.dockerignore space/
-cd space
-```
+**Réglage, une seule fois :**
 
-   Hugging Face exige un en-tête en haut du `README.md` **du Space** (pas besoin de le mettre sur GitHub).
-   Ajoutez ces lignes tout en haut de `space/README.md` :
+1. **Compte Hugging Face** : <https://huggingface.co> → *Settings → Access Tokens* → créer un jeton **Write**.
+2. **Envoyer le modèle** : dans le notebook 1, après l'entraînement, ajouter le Secret Colab `HF_TOKEN` (le jeton Write)
+   et lancer la dernière cellule « Envoyer le modèle sur Hugging Face ». Elle crée le dépôt privé
+   `TON_PSEUDO_HF/turing-detector-fr`.
+3. **Sur GitHub** : dépôt → *Settings → Secrets and variables → Actions* :
+   - onglet **Secrets** → *New repository secret* : `HF_TOKEN` (le jeton Write) et `GROQ_API_KEY` (la clé Groq) ;
+   - onglet **Variables** → *New repository variable* : `HF_SPACE` = `TON_PSEUDO_HF/inspecteur-turing`
+     et `DETECTOR_HF_REPO` = `TON_PSEUDO_HF/turing-detector-fr`.
+4. **Lancer** : onglet *Actions* → *tests-and-deploy* → *Run workflow* (ou faire n'importe quel push sur `main`).
 
-```yaml
----
-title: Inspecteur Turing
-sdk: docker
-app_port: 7860
----
-```
+Le script crée le Space s'il n'existe pas, y range la clé Groq et le jeton comme **secrets** (jamais affichés), puis
+envoie le code. Après 5 à 10 min de construction, l'API est sur
+`https://TON_PSEUDO_HF-inspecteur-turing.hf.space` : vérifier `/health` (`detector_loaded: true`) et `/docs`.
+**C'est cette adresse qu'il faut donner au frontend.**
 
-```bash
-git add . && git commit -m "deploy" && git push
-```
+⚠️ Un Space gratuit s'endort après un moment sans visite : la première requête suivante prend 1 à 2 minutes.
+Ouvrez le site vous-même juste avant l'évaluation. Au premier démarrage, le modèle (~420 Mo) est téléchargé.
 
-5. Attendre la construction (5 à 10 min). L'API est alors sur `https://TON_PSEUDO_HF-inspecteur-turing.hf.space`
-   (tester `/health` et `/docs`). Au premier démarrage, le modèle (~420 Mo) est téléchargé.
-
-⚠️ Un Space gratuit s'endort après un moment sans visite ; la première requête suivante est lente (réveil).
+Déploiement à la main (sans GitHub Actions) : mêmes variables d'environnement, puis
+`pip install huggingface_hub && python scripts/deploy_hf_space.py`.
 
 ### Option C — Render, Railway ou un serveur (VPS)
 

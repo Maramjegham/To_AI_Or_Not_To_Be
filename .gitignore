@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Inspecteur Turing
+models/
+*.zip
+*-checkpoints/
+cloudflared
+server.log
+backup_original/
+groq_ai_answers.csv
+human_answers.csv
+cloudflared.log

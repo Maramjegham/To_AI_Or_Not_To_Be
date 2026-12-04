@@ -10,7 +10,13 @@
 import json, os, re, time, urllib.error, urllib.request
 
 DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_MODEL = "openai/gbt-oss-120b"
+DEFAULT_MODEL = "openai/gpt-oss-120b"
+# When LLM_MODEL is not set, the first of these that the key can use is picked (Groq changes its list over time).
+PREFERRED_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b",
+                    "meta-llama/llama-4-maverick-17b-128e-instruct", "meta-llama/llama-4-scout-17b-16e-instruct",
+                    "qwen/qwen3-32b", "llama-3.1-8b-instant"]
+NOT_CHAT = ("whisper", "guard", "tts", "embed", "orpheus", "playai", "distil")
+_AUTO_MODEL = {}
 
 
 class LLMError(Exception):
@@ -32,7 +38,7 @@ def _cfg():
     return {
         "key": key,
         "base": os.environ.get("LLM_BASE_URL", DEFAULT_BASE_URL).rstrip("/"),
-        "model": os.environ.get("LLM_MODEL", DEFAULT_MODEL),
+        "model": os.environ.get("LLM_MODEL") or "",
         "timeout": float(os.environ.get("LLM_TIMEOUT", 20)),
         "max_tokens": int(os.environ.get("LLM_MAX_TOKENS", 300)),
     }
@@ -79,15 +85,41 @@ def parse_json(text):
     raise LLMError("bad_json", f"model output is not valid JSON: {str(text)[:120]!r}")
 
 
+def pick_model(available):
+    """First preferred model in `available`, else the first chat-looking model, else DEFAULT_MODEL."""
+    for m in PREFERRED_MODELS:
+        if m in available:
+            return m
+    chat = [m for m in sorted(available) if not any(k in m.lower() for k in NOT_CHAT)]
+    return chat[0] if chat else DEFAULT_MODEL
+
+
+def _resolve_model(cfg, refresh=False):
+    """Use LLM_MODEL if set; otherwise ask the API which models exist (once, cached)."""
+    if cfg["model"]:
+        return cfg["model"]
+    if refresh or "model" not in _AUTO_MODEL:
+        try:
+            data = _request(cfg, "/models")
+            _AUTO_MODEL["model"] = pick_model({m["id"] for m in data.get("data", [])})
+        except Exception:
+            _AUTO_MODEL["model"] = DEFAULT_MODEL
+    return _AUTO_MODEL["model"]
+
+
 def llm(messages, as_json=False, temperature=None, max_tokens=None, retries=1):
     """-> str (JSON text when as_json=True, like the original). Retries once on rate limit / timeout."""
     cfg = _cfg()
+    cfg["model"] = _resolve_model(cfg)
     body = {
         "model": cfg["model"],
         "messages": messages,
         "temperature": temperature if temperature is not None else (0.2 if as_json else 0.9),
         "max_tokens": max_tokens or cfg["max_tokens"],
     }
+    if "gpt-oss" in body["model"]:
+        body["reasoning_effort"] = "low"                       # keep tokens for the actual answer
+        body["max_tokens"] = max(body["max_tokens"], 800)
     if as_json:
         body["response_format"] = {"type": "json_object"}
     for attempt in range(retries + 1):
@@ -95,8 +127,19 @@ def llm(messages, as_json=False, temperature=None, max_tokens=None, retries=1):
             data = _request(cfg, "/chat/completions", body)
             break
         except LLMError as e:
+            # 404 = model unknown / decommissioned: pick another available model once
+            if e.kind == "http" and str(e).startswith("[http] 404") and not os.environ.get("LLM_MODEL") \
+                    and attempt < retries:
+                _AUTO_MODEL.clear()
+                body["model"] = _resolve_model({**cfg, "model": ""}, refresh=True)
+                if "gpt-oss" not in body["model"]:
+                    body.pop("reasoning_effort", None)
+                continue
             if e.kind in ("rate_limit", "timeout") and attempt < retries:
                 time.sleep(2)
+                continue
+            if e.kind == "http" and "reasoning_effort" in str(e) and "reasoning_effort" in body:
+                body.pop("reasoning_effort")
                 continue
             # Groq answers 400 (e.g. json_validate_failed) when the model's JSON is invalid or cut off.
             # Retry once without JSON mode; parse_json below still checks the result.

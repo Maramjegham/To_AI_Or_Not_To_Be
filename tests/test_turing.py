@@ -319,3 +319,39 @@ def test_fpr_target_unreachable_is_reported():
     from training.train_detector import pick_threshold_ai
     t, met = pick_threshold_ai([0.999, 0.999, 0.999], [0, 0, 1], max_fpr=0.05)
     assert not met
+
+
+# ---------------------------------------------------------------- Groq model not found
+def test_groq_model_auto_pick(monkeypatch):
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    llm_mod._AUTO_MODEL.clear()
+    used = []
+
+    def fake(cfg, path, body=None):
+        if path == "/models":
+            return {"data": [{"id": "whisper-large-v3"}, {"id": "openai/gpt-oss-120b"}]}
+        used.append(body["model"])
+        return {"choices": [{"message": {"content": "ok"}}]}
+    monkeypatch.setattr(llm_mod, "_request", fake)
+    assert llm_mod.llm([{"role": "user", "content": "x"}]) == "ok"
+    assert used == ["openai/gpt-oss-120b"]
+    llm_mod._AUTO_MODEL.clear()
+
+
+def test_groq_404_switches_model(monkeypatch):
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    llm_mod._AUTO_MODEL.clear()
+    llm_mod._AUTO_MODEL["model"] = "old-decommissioned-model"
+    used = []
+
+    def fake(cfg, path, body=None):
+        if path == "/models":
+            return {"data": [{"id": "llama-3.1-8b-instant"}]}
+        used.append(body["model"])
+        if body["model"] == "old-decommissioned-model":
+            raise llm_mod.LLMError("http", "404: model_not_found")
+        return {"choices": [{"message": {"content": "ok"}}]}
+    monkeypatch.setattr(llm_mod, "_request", fake)
+    assert llm_mod.llm([{"role": "user", "content": "x"}]) == "ok"
+    assert used == ["old-decommissioned-model", "llama-3.1-8b-instant"]
+    llm_mod._AUTO_MODEL.clear()

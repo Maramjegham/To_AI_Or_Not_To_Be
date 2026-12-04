@@ -170,17 +170,48 @@ def generate_groq(n_per_style, model, pd):
     from openai import OpenAI
     client = OpenAI(api_key=os.environ.get("GROQ_API_KEY") or os.environ.get("LLM_API_KEY"),
                     base_url="https://api.groq.com/openai/v1")
-    rows = []
+    preferred = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b",
+                 "meta-llama/llama-4-maverick-17b-128e-instruct", "meta-llama/llama-4-scout-17b-16e-instruct",
+                 "qwen/qwen3-32b", "llama-3.1-8b-instant"]
+
+    def pick_model(available):
+        for m in preferred:
+            if m in available:
+                return m
+        chat = [m for m in sorted(available)
+                if not any(k in m.lower() for k in ("whisper", "guard", "tts", "embed", "orpheus", "playai"))]
+        return chat[0] if chat else preferred[0]
+
+    try:
+        available = {m.id for m in client.models.list().data}
+    except Exception as e:
+        print(f"Groq: cannot list models ({type(e).__name__}: check the key) -> skipping Groq generation.")
+        return pd.DataFrame(columns=["text", "label"])
+    if model == "auto" or model not in available:
+        if model != "auto":
+            print(f"Groq: model '{model}' is not available for this key.")
+        model = pick_model(available)
+    print("Groq model:", model)
+    rows, consecutive_errors = [], 0
     for style, sys_prompt in GROQ_STYLES.items():
         for _ in range(n_per_style):
             q = random.choice(GROQ_QUESTIONS)
             try:
-                r = client.chat.completions.create(model=model, temperature=1.0, max_tokens=80,
+                extra = {"reasoning_effort": "low"} if "gpt-oss" in model else {}   # reasoning models need room
+                r = client.chat.completions.create(model=model, temperature=1.0,
+                                                   max_tokens=400 if "gpt-oss" in model else 80,
                                                    messages=[{"role": "system", "content": sys_prompt},
-                                                             {"role": "user", "content": q}])
-                rows.append({"text": r.choices[0].message.content.strip(), "label": 1, "style": style})
+                                                             {"role": "user", "content": q}], **extra)
+                text = (r.choices[0].message.content or "").strip()
+                if text:
+                    rows.append({"text": text, "label": 1, "style": style})
+                consecutive_errors = 0
             except Exception as e:
-                print("Groq error:", type(e).__name__)
+                consecutive_errors += 1
+                print("Groq error:", type(e).__name__, str(e)[:120])
+                if consecutive_errors >= 3:
+                    print("3 Groq errors in a row -> stopping Groq generation, training continues without it.")
+                    return pd.DataFrame(rows, columns=["text", "label", "style"])
                 time.sleep(5)
             time.sleep(2.1)  # free tier: ~30 requests/min
     print(len(rows), "Groq AI answers generated")
@@ -247,7 +278,7 @@ def main():
     ap.add_argument("--max-fnr", type=float, default=0.10, help="max share of AI texts flagged human on validation")
     ap.add_argument("--no-groq", action="store_true")
     ap.add_argument("--groq-per-style", type=int, default=150)
-    ap.add_argument("--groq-model", default="llama-3.3-70b-versatile")
+    ap.add_argument("--groq-model", default="auto", help="'auto' = first available model on your Groq key")
     ap.add_argument("--comparia", type=int, default=3000, help="rows to stream from compar:IA (0 = skip)")
     ap.add_argument("--human-csv", default="human_answers.csv", help="optional CSV with a `text` column")
     ap.add_argument("--zip", action="store_true", help="also create <out-dir>.zip for download")

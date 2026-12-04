@@ -22,18 +22,28 @@ import config
 CLOUDFLARED_URL = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64"
 
 
-def open_tunnel(port):
+def open_tunnel(port, log_path="cloudflared.log", timeout=90):
+    """Start a Cloudflare quick tunnel. Its output goes to a file (never to a pipe nobody reads,
+    which would freeze the tunnel once full). Prints the public URL, or the tunnel's last lines on failure."""
     path = "./cloudflared"
     if not os.path.exists(path):
+        print("Downloading cloudflared…", flush=True)
         urllib.request.urlretrieve(CLOUDFLARED_URL, path)
         os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
-    proc = subprocess.Popen([path, "tunnel", "--url", f"http://localhost:{port}"],
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    for line in proc.stdout:
-        m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
+    log = open(log_path, "w")
+    proc = subprocess.Popen([path, "tunnel", "--no-autoupdate", "--url", f"http://localhost:{port}"],
+                            stdout=log, stderr=subprocess.STDOUT)
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        time.sleep(1)
+        text = open(log_path, errors="ignore").read()
+        m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", text)
         if m:
             print("🌍 Public API URL:", m.group(0), flush=True)
+            return proc
+        if proc.poll() is not None:
             break
+    print("❌ No tunnel URL. Last cloudflared lines:\n" + "\n".join(text.splitlines()[-15:]), flush=True)
     return proc
 
 
@@ -49,7 +59,13 @@ def main():
     print("Detector:", "loaded" if det else f"unavailable ({detector_fr.LOAD_ERROR})", flush=True)
     server = uvicorn.Server(uvicorn.Config("api:app", host="0.0.0.0", port=args.port, log_level="warning"))
     if args.tunnel:
-        threading.Thread(target=lambda: (time.sleep(2), open_tunnel(args.port)), daemon=True).start()
+        def tunnel():
+            try:
+                time.sleep(2)
+                open_tunnel(args.port)
+            except Exception as e:
+                print(f"❌ Tunnel failed: {type(e).__name__}: {e}", flush=True)
+        threading.Thread(target=tunnel, daemon=True).start()
     server.run()
 
 
