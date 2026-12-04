@@ -1,0 +1,9 @@
+# Detector training (Colab GPU)
+datasets<4.0
+transformers>=4.46
+accelerate
+sentencepiece
+scikit-learn
+pandas
+numpy
+openai

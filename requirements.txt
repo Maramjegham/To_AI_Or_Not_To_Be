@@ -1,0 +1,10 @@
+# Backend (API + game). torch/transformers are preinstalled on Colab; on another machine install them
+# to use the fine-tuned detector (without them the game runs and the report says the detector is unavailable).
+fastapi>=0.110
+uvicorn>=0.29
+httpx>=0.27
+pydantic>=2
+numpy
+# torch
+# transformers>=4.46
+# sentencepiece
